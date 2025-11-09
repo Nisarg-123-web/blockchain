@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Blockchain Identity Verification{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Blockchain-Based Academic Credentials Verification</h1>
+    <p class="subtitle">Secure, decentralized identity verification for academic credentials</p>
+</div>
+
+<div class="features">
+    <div class="feature-card">
+        <div class="feature-icon">👤</div>
+        <h3>Create Identity</h3>
+        <p>Students, universities, and employers can create decentralized identities (DIDs) with cryptographic keys.</p>
+        <a href="/create-identity" class="btn btn-primary">Create Identity</a>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">🎓</div>
+        <h3>Issue Credentials</h3>
+        <p>Universities can issue academic credentials (degrees, certificates) to students with cryptographic signatures.</p>
+        <a href="/issue-credential" class="btn btn-primary">Issue Credential</a>
+    </div>
+
+    <div class="feature-card">
+        <div class="feature-icon">✅</div>
+        <h3>Verify Credentials</h3>
+        <p>Employers can verify the authenticity of academic credentials using blockchain verification.</p>
+        <a href="/verify-credential" class="btn btn-primary">Verify Credential</a>
+    </div>
+</div>
+
+<div class="info-section">
+    <h2>How It Works</h2>
+    <div class="steps">
+        <div class="step">
+            <div class="step-number">1</div>
+            <h4>Create Identity</h4>
+            <p>Each participant (student, university, employer) creates a decentralized identity with a unique DID and cryptographic key pair.</p>
+        </div>
+        <div class="step">
+            <div class="step-number">2</div>
+            <h4>Issue Credentials</h4>
+            <p>Universities issue credentials to students, signing them with their private key and storing the hash on the blockchain.</p>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div>
+            <h4>Verify Credentials</h4>
+            <p>Employers verify credentials by checking the signature, hash integrity, and blockchain record.</p>
+        </div>
+    </div>
+</div>
+
+<div class="blockchain-status">
+    <h2>Blockchain Status</h2>
+    <div id="blockchain-info" class="status-card">
+        <p>Loading...</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Load blockchain status on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/api/blockchain/status')
+            .then(response => response.json())
+            .then(data => {
+                const infoDiv = document.getElementById('blockchain-info');
+                infoDiv.innerHTML = `
+                    <div class="status-item">
+                        <strong>Chain Length:</strong> ${data.chain_length} blocks
+                    </div>
+                    <div class="status-item">
+                        <strong>Pending Transactions:</strong> ${data.pending_transactions}
+                    </div>
+                    <div class="status-item">
+                        <strong>Status:</strong> <span class="status-badge ${data.is_valid ? 'valid' : 'invalid'}">${data.is_valid ? 'Valid' : 'Invalid'}</span>
+                    </div>
+                    <div class="status-item">
+                        <strong>Difficulty:</strong> ${data.difficulty}
+                    </div>
+                `;
+            })
+            .catch(error => {
+                console.error('Error loading blockchain status:', error);
+            });
+    });
+</script>
+{% endblock %}
+
+
+

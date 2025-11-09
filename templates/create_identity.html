@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Create Identity - Blockchain Identity Verification{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create Decentralized Identity</h1>
+    <p>Create a new identity with a Decentralized Identifier (DID) and cryptographic keys</p>
+</div>
+
+<div class="form-container">
+    <form id="create-identity-form">
+        <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required placeholder="John Doe">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" required placeholder="john.doe@example.com">
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role *</label>
+            <select id="role" name="role" required>
+                <option value="student">Student</option>
+                <option value="university">University</option>
+                <option value="employer">Employer</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-large">Create Identity</button>
+    </form>
+</div>
+
+<div id="result-container" class="result-container" style="display: none;">
+    <h2>Identity Created Successfully!</h2>
+    <div class="result-card">
+        <div class="result-item">
+            <strong>DID:</strong>
+            <code id="result-did"></code>
+            <button class="btn-copy" onclick="copyToClipboard('result-did')">Copy</button>
+        </div>
+        <div class="result-item">
+            <strong>Name:</strong>
+            <span id="result-name"></span>
+        </div>
+        <div class="result-item">
+            <strong>Email:</strong>
+            <span id="result-email"></span>
+        </div>
+        <div class="result-item">
+            <strong>Role:</strong>
+            <span id="result-role"></span>
+        </div>
+        <div class="result-item">
+            <strong>Private Key:</strong>
+            <div class="key-display">
+                <textarea id="result-private-key" readonly></textarea>
+                <button class="btn-copy" onclick="copyToClipboard('result-private-key')">Copy</button>
+            </div>
+            <small class="warning">⚠️ Save your private key securely! You'll need it for signing operations.</small>
+        </div>
+    </div>
+</div>
+
+<div id="error-container" class="error-container" style="display: none;">
+    <div class="error-message">
+        <strong>Error:</strong>
+        <span id="error-text"></span>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.getElementById('create-identity-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            role: document.getElementById('role').value
+        };
+
+        try {
+            const response = await fetch('/api/identity/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                // Show success result
+                document.getElementById('result-did').textContent = data.identity.did;
+                document.getElementById('result-name').textContent = data.identity.name;
+                document.getElementById('result-email').textContent = data.identity.email;
+                document.getElementById('result-role').textContent = data.identity.role;
+                document.getElementById('result-private-key').value = data.identity.private_key;
+                
+                document.getElementById('result-container').style.display = 'block';
+                document.getElementById('error-container').style.display = 'none';
+                
+                // Reset form
+                document.getElementById('create-identity-form').reset();
+            } else {
+                throw new Error(data.error || 'Failed to create identity');
+            }
+        } catch (error) {
+            document.getElementById('error-text').textContent = error.message;
+            document.getElementById('error-container').style.display = 'block';
+            document.getElementById('result-container').style.display = 'none';
+        }
+    });
+
+    function copyToClipboard(elementId) {
+        const element = document.getElementById(elementId);
+        const text = element.textContent || element.value;
+        
+        navigator.clipboard.writeText(text).then(() => {
+            // Show temporary feedback
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Copied!';
+            setTimeout(() => {
+                btn.textContent = originalText;
+            }, 2000);
+        });
+    }
+</script>
+{% endblock %}
+
+
+
